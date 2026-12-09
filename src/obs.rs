@@ -140,14 +140,23 @@ where
 pub async fn watch(hub: Arc<Hub>) {
     let url = hub.cfg.obs.url.clone();
     let password = hub.cfg.obs_password();
+    // OBS is closed most of the time and the connect then fails the same way every 5 s: say it once
+    let mut last_err = String::new();
     loop {
         match Obs::connect(&url, password.as_deref()).await {
             Ok(obs) => {
+                last_err.clear();
                 if let Err(e) = follow(&hub, &obs).await {
                     eprintln!("obs: {e:#}");
                 }
             }
-            Err(e) => eprintln!("obs: {e:#}"),
+            Err(e) => {
+                let text = format!("{e:#}");
+                if text != last_err {
+                    eprintln!("obs: {text} (trying again every 5 s)");
+                    last_err = text;
+                }
+            }
         }
         hub.merge("obs", json!({ "connected": false }));
         tokio::time::sleep(Duration::from_secs(5)).await;

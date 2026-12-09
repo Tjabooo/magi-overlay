@@ -4,6 +4,9 @@ All notable changes to this project are listed here ([Keep a Changelog](https://
 
 ## [Unreleased]
 
+- **Fix:** with OBS closed, the failed connection is logged once instead of every 5 seconds
+  (about 6,500 journal lines a day).
+
 ## [0.3.0] - 2026-11-16
 
 - Touch-panel endpoints: `GET /api/health`, `POST /api/privacy`, `POST /api/stream-mic`, `POST /api/clip`
